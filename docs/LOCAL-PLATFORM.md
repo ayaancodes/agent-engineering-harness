@@ -6,8 +6,8 @@ Start with a new directory under a real (non-symlink) parent. The CLI obtains th
 
 ```sh
 printf '%s\n' '{"type":"project.create","id":"sample","title":"Sample workspace","members":[],"visibility":"private"}' |
-  node bin/platform.mjs command /tmp/example-workspace
-node bin/platform-server.mjs /tmp/example-workspace 4320
+  node bin/platform.mjs command /private/tmp/example-workspace
+node bin/platform-server.mjs /private/tmp/example-workspace 4320
 ```
 
 Open the printed workspace URL. Create a task, select it, add a thread record and inspect the board. The original evidence viewer is at the server's root URL. The server runs in the foreground and binds numeric IPv4 loopback. It exposes only bundled interface assets and the workspace API. Browser mutations require same-origin JSON requests. Filesystem access remains the authority boundary.
@@ -17,9 +17,9 @@ Open the printed workspace URL. Create a task, select it, add a thread record an
 Export from the workspace interface or select tasks explicitly through the CLI.
 
 ```sh
-node bin/platform.mjs export /tmp/example-workspace sample task-one > /tmp/checkpoint.json
-node bin/platform.mjs restore /tmp/restored-workspace < /tmp/checkpoint.json
-node bin/platform.mjs read /tmp/restored-workspace sample task-one
+node bin/platform.mjs export /private/tmp/example-workspace sample task-one > /private/tmp/checkpoint.json
+node bin/platform.mjs restore /private/tmp/restored-workspace < /private/tmp/checkpoint.json
+node bin/platform.mjs read /private/tmp/restored-workspace sample task-one
 ```
 
 Restore requires an empty store and validates schema and ancestry before writing. Review all text before transfer. Provider authentication, external account permissions and scheduler activation remain separate setup steps. IDs and membership labels are user-supplied local data.
@@ -79,10 +79,18 @@ A partial workspace export disables new dispatch reservations after restore beca
 
 ## Fixture and commands
 
-Generate a synthetic checkpoint with `node examples/platform-demo.mjs > /tmp/platform-demo.json`, restore it into a fresh store, and start the server. This fixture contains fictional project content only.
+Generate a synthetic checkpoint with `node examples/platform-demo.mjs > /private/tmp/platform-demo.json`, restore it into a fresh store, and start the server. This fixture contains fictional project content only.
 
 Commands accept versioned JSON state and strict typed inputs. For example, configure an owner with `{"type":"route.configure","projectId":"sample","profile":"studio-owner"}`. Define a portable skill reference with `{"type":"skill.define","id":"design-guide","projectId":"sample","title":"Design guide","reference":"docs/LOCAL-PLATFORM.md"}`. Skill references are inert text. A project membership list carries its team definition and task lists narrow membership for private work.
 
 Table and board records use a `values` object with string, finite number or boolean values and a `relations` array of record IDs in the same task. Markdown records use a `body` string. The UI provides one typed field per new record; the CLI accepts the bounded supported set.
 
 The development preview uses only synthetic content. The store's schema is version 1; earlier development snapshots from this branch may fail validation as contracts settle. Existing core harness task capsules remain a separate format.
+
+## Interrupted writer recovery
+
+A live server holds the store's `.writer` directory until shutdown. Close that server with Ctrl-C before running a CLI command on the same store. A crash can leave the empty directory behind.
+
+If startup reports an existing writer lock, inspect local processes with `ps -ax -o pid=,command=` and identify every `platform-server.mjs` or `platform.mjs` process using this store. Stop those processes and wait for them to exit. Confirm the same process listing contains no writer for that store. During recovery, keep other terminals and clients from starting a writer.
+
+Only after that check, run `rmdir /absolute/store/path/.writer`. This removes the empty lock directory while preserving `platform.json`. Start one server and inspect its loaded state. If the lock contains unexpected files or another process still owns the store, leave it in place and investigate. The tool never guesses that an existing lock is safe to delete.

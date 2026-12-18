@@ -1,4 +1,4 @@
-/** @typedef {{id:string,members?:string[],profile?:string,intakeProfile?:string,title?:string,projectId?:string,taskId?:string,threadId?:string,status?:string,body?:string,values?:Record<string,string|number|boolean>,format?:string,capCents?:number,cents?:number,actualCents?:number,periodStart?:string,periodEnd?:string,dueAt?:string,timeZone?:string,kind?:string,at?:string,finishedAt?:string,outcome?:string}} Row */
+/** @typedef {{id:string,members?:string[],profile?:string,intakeProfile?:string,title?:string,projectId?:string,taskId?:string,threadId?:string,status?:string,body?:string,values?:Record<string,string|number|boolean>,relations?:string[],format?:string,capCents?:number,cents?:number,actualCents?:number,periodStart?:string,periodEnd?:string,dueAt?:string,timeZone?:string,kind?:string,at?:string,finishedAt?:string,outcome?:string}} Row */
 /** @typedef {{projects:Row[],tasks:Row[],threads:Row[],records:Row[],reservations:Row[],budgets:Row[],routines:Row[],events:Row[]}} State */
 /** @param {string} id */
 function element(id) {
@@ -199,6 +199,10 @@ function renderDetail() {
           const row = node('tr'); row.append(node('td', key), node('td', String(value)), node('td', typeof value)); body.append(row);
         }
         table.append(body); article.append(table);
+        const relations = record.relations || [];
+        article.append(node('p', relations.length
+          ? `Related records in this task: ${relations.join(', ')}`
+          : 'Related records: none.', 'metadata'));
       }
       container.append(article);
     }

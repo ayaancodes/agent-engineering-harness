@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -37,4 +38,22 @@ test('store rejects symlink file and ancestor',t=>{
  fs.writeFileSync(path.join(root,'target'),'{}');
  fs.symlinkSync(path.join(root,'target'),path.join(root,'actual','platform.json'));
  assert.throws(()=>openStore(path.join(root,'actual')),/Invalid store/);
+});
+test('stopped-writer recovery preserves saved state and Markdown includes relation IDs',t=>{
+ const root=fixture(t);const store=openStore(root);
+ store.command({type:'project.create',id:'p',title:'Project',visibility:'private'});
+ store.command({type:'task.create',id:'t',projectId:'p',title:'Task',visibility:'private',status:'todo'});
+ store.command({type:'thread.create',id:'h',projectId:'p',taskId:'t',title:'Thread'});
+ store.command({type:'record.create',id:'first',projectId:'p',taskId:'t',threadId:'h',format:'table',values:{done:true},relations:[]});
+ store.command({type:'record.create',id:'second',projectId:'p',taskId:'t',threadId:'h',format:'board',values:{priority:2},relations:['first']});
+ store.close();
+ const file=path.join(root,'platform.json');const before=fs.readFileSync(file,'utf8');
+ // Simulate the empty lock left by an interrupted writer after it has exited.
+ fs.mkdirSync(path.join(root,'.writer'));
+ assert.throws(()=>openStore(root),/crash recovery/);
+ fs.rmdirSync(path.join(root,'.writer'));
+ const recovered=openStore(root);assert.equal(recovered.read().records.length,2);recovered.close();
+ assert.equal(fs.readFileSync(file,'utf8'),before);
+ const output=execFileSync(process.execPath,['bin/platform.mjs','handoff',root,'p','t'],{encoding:'utf8'});
+ assert.match(output,/Related records: first/);
 });

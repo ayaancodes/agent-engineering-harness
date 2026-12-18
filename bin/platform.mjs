@@ -38,6 +38,7 @@ try {
       for(const thread of result.threads.filter(row=>row.taskId===task.id)) {
         lines.push('### '+literal(thread.title),'');
         for(const record of result.records.filter(row=>row.threadId===thread.id)) {
+          if(record.relations?.length) lines.push('Related records: '+record.relations.map(literal).join(', '),'');
           lines.push(record.format+' · '+literal(record.id),'',...(record.body || JSON.stringify(record.values)).split('\n').map(line=>'    '+line),'');
         }
       }
