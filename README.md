@@ -2,7 +2,7 @@
 
 **A local evidence protocol for agent-assisted engineering.**
 
-Move a scoped task from written acceptance criteria to a recorded human decision. The harness gives builders, check runners, reviewers, and operators a shared JSON contract. It binds the decision to the exact source fingerprint, check run, and review that the operator inspected.
+Give a coding agent a small task and write down how you will check the result. Run the checks, ask a second agent or person to review the work, then record your decision. The harness makes clear which files, test run, and review you approved, and flags old evidence when something changes.
 
 Node.js 20+ · zero runtime dependencies · versioned JSON · explicit local execution · MIT licensed
 
@@ -45,6 +45,8 @@ There is no dependency installation, account connection, API key, model selectio
 For a task with a real reviewer, follow [the operator walkthrough](docs/ONBOARDING.md). It starts with a new task directory, shows what to inspect before execution, and stops at real review and approval checkpoints rather than manufacturing a passing attestation.
 
 ## The protocol
+
+![Four stages from writing the brief to recording an approval, with rules for stale evidence](docs/assets/Harness-Evidence-Flow.png)
 
 The harness coordinates artifacts. Your client supplies the agent interaction, and your operator supplies the authority to execute and release.
 
@@ -113,6 +115,10 @@ Starting another check attempt first persists an unsuccessful run. A crash there
 `ready` records local evidence approval. It does not authenticate identities, prove acceptance criteria were individually evaluated, or perform a push, deployment, email, or submission. Those actions remain outside this CLI.
 
 ## Verification and operating boundaries
+
+![Local verification results with 26 harness, 99 PStack offline, and 73 PStack Bun tests passing](docs/assets/Harness-Verification-Results.png)
+
+The harness run used Node.js 20.18.1 at [commit 44a3209](https://github.com/ayaancodes/agent-engineering-harness/commit/44a3209966e81d69b17e492cf8ec32d552d9fb28). The separate PStack for Codex 0.4.0 verification used Node.js 24.24.0 and Bun 1.5.0 in an isolated copy. Counts describe test executions. The install smoke creates and removes a disposable Codex profile. See [the verification method](docs/VERIFICATION.md) for passing gates and limits.
 
 | Mechanism | What the implementation does | What the operator still owns |
 |---|---|---|
