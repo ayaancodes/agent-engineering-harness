@@ -1,0 +1,4 @@
+node_modules/
+.harness/
+.DS_Store
+*.tgz

@@ -1,0 +1,1 @@
+{"version":1,"id":"greeting","goal":"Add a deterministic greeting function and verify its behavior locally.","author":"builder","acceptance":["greet('Ada') returns Hello, Ada!","Independent reviewer checks correctness, scope, and security.","Human records the local release decision."],"checks":[{"id":"greeting-test","script":"verify.mjs","timeoutMs":2000}]}

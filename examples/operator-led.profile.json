@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "id": "operator-led",
+  "boundaries": [
+    "Assign one implementation owner and a separate reviewer.",
+    "Keep briefs limited to acceptance criteria and evidence for the assigned task.",
+    "Use disposable fixtures and keep credentials, private data, and client conversations out of task inputs.",
+    "Report observed execution separately from dispatched requests.",
+    "Record the human decision against the exact reviewed evidence."
+  ]
+}
