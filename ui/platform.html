@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harness · Workspace</title>
+<link rel="stylesheet" href="/platform.css">
+<script type="module" src="/platform.js">
+</script>
+</head>
+<body>
+<header class="masthead">
+<a class="brand" href="/platform.html">H / WORKSPACE</a>
+<nav aria-label="Main navigation">
+<a href="/">Evidence viewer</a>
+<span class="local-label">LOCAL · SINGLE OPERATOR</span>
+</nav>
+</header>
+<main>
+<section class="heading">
+<div>
+<h1>Project workspace</h1>
+<p class="subtitle">Tasks, durable handoffs and explicit decisions in one local workspace.</p>
+</div>
+<div class="project-control">
+<label for="project">Current project</label>
+<select id="project">
+<option value="">Loading projects…</option>
+</select>
+<button id="refresh" type="button">Refresh</button>
+</div>
+</section>
+<form id="project-form" class="project-create">
+<label for="project-title">Create a private project</label>
+<input id="project-title" required maxlength="160" placeholder="Project title">
+<button type="submit">Create project</button>
+</form>
+<p class="boundary">Connected to this local operator’s workspace. Initial examples are synthetic. No provider calls, agent dispatch or background scheduling happen here.</p>
+<div id="notice" role="status" aria-live="polite">
+</div>
+<section class="metrics" aria-label="Workspace summary">
+<article>
+<span>OPEN TASKS</span>
+<strong id="open-count">—</strong>
+<small>Ready to coordinate</small>
+</article>
+<article>
+<span>BLOCKED</span>
+<strong id="blocked-count">—</strong>
+<small>Needs operator attention</small>
+</article>
+<article>
+<span>RESERVATIONS</span>
+<strong id="reservation-count">—</strong>
+<small>Harness-managed only</small>
+</article>
+<article>
+<span>DURABLE RECORDS</span>
+<strong id="record-count">—</strong>
+<small>Portable task context</small>
+</article>
+</section>
+<div class="workspace-grid">
+<section class="panel tasks-panel">
+<div class="panel-heading">
+<h2>Task desk</h2>
+<div class="controls">
+<label class="sr-only" for="status-filter">Filter task status</label>
+<select id="status-filter">
+<option value="all">All states</option>
+<option value="todo">To do</option>
+<option value="active">In progress</option>
+<option value="blocked">Blocked</option>
+<option value="done">Done</option>
+</select>
+<button id="view-toggle" type="button" aria-pressed="false">Table view</button>
+</div>
+</div>
+<div id="tasks" class="task-board">
+</div>
+<form id="task-form" class="inline-form">
+<label for="task-title">Create a task</label>
+<div>
+<input id="task-title" name="title" required maxlength="160" placeholder="A concrete next action">
+<button type="submit">Add task</button>
+</div>
+<small>Created in the selected project with inherited membership.</small>
+</form>
+</section>
+<section class="panel detail-panel">
+<div class="panel-heading">
+<h2>Task context</h2>
+<span class="eyebrow">THREAD / RECORD</span>
+</div>
+<div id="task-detail" class="detail-content">
+<p class="empty">Select a task to inspect its durable context.</p>
+</div>
+<form id="record-form" hidden>
+<label for="record-format">Record format</label>
+<select id="record-format">
+<option value="markdown">Markdown</option>
+<option value="table">Table</option>
+<option value="board">Board</option>
+</select>
+<label id="record-body-label" for="record-body">Record text</label>
+<textarea id="record-body" required maxlength="10000" rows="5" placeholder="Scope, evidence, decisions and next action…">
+</textarea>
+<fieldset id="record-fields" class="record-fields" hidden>
+<legend>Typed field</legend>
+<label for="field-key">Field name</label>
+<input id="field-key" maxlength="64" placeholder="priority">
+<label for="field-type">Type</label>
+<select id="field-type">
+<option value="string">Text</option>
+<option value="number">Number</option>
+<option value="boolean">Boolean</option>
+</select>
+<label for="field-value">Value</label>
+<input id="field-value" maxlength="1000" placeholder="Enter a value">
+</fieldset>
+<button type="submit">Save record</button>
+<small>Content is displayed as text. Markdown and imported content do not execute.</small>
+</form>
+</section>
+<section class="panel">
+<div class="panel-heading">
+<h2>Budget ledger</h2>
+<span class="eyebrow">INTEGER CENTS</span>
+</div>
+<div id="workspace-budget" class="detail-content" aria-label="Shared workspace budget"></div>
+<div id="budgets" class="detail-content">
+</div>
+<p class="panel-note">Caps cover new harness-managed reservations only. This is not a provider billing monitor.</p>
+</section>
+<section class="panel">
+<div class="panel-heading">
+<h2>Routine plan</h2>
+<button id="plan-refresh" type="button">Dry-run plan</button>
+</div>
+<div id="routines" class="detail-content">
+</div>
+<p class="panel-note">Preview of due work and blockers. Nothing is dispatched or scheduled by this view.</p>
+</section>
+<section class="panel history-panel">
+<div class="panel-heading">
+<h2>Activity tape</h2>
+<span class="eyebrow">RECORDED EVENTS</span>
+</div>
+<ol id="history" class="history">
+</ol>
+</section>
+<section class="panel portability-panel">
+<div class="panel-heading">
+<h2>Checkpoint exchange</h2>
+<span class="eyebrow">VERSIONED JSON</span>
+</div>
+<p>Export the current project’s portable checkpoint. A restore validates the checkpoint in the local workspace; conflicts are reported rather than silently replacing state.</p>
+<div class="controls">
+<button id="export" type="button">Export checkpoint</button>
+<label class="file-button" for="checkpoint-file">Choose checkpoint<input type="file" id="checkpoint-file" accept="application/json,.json">
+</label>
+</div>
+<p id="import-summary" class="panel-note">No checkpoint selected.</p>
+<button id="restore" type="button" disabled>Validate and restore</button>
+<p class="panel-note">Review the selected file before importing. Authentication, credentials and provider sessions are not transferred.</p>
+</section>
+</div>
+<footer>HARNESS / LOCAL WORKSPACE <span>Explicit actions. Durable context. No hidden worker.</span>
+</footer>
+</main>
+</body>
+</html>
