@@ -3,9 +3,9 @@ import path from 'node:path';
 import * as harness from '../lib/harness.mjs';
 
 const [command, directory, ...argumentsList] = process.argv.slice(2);
-const usage = 'agent-harness <init|inspect|status|handoff|check|review|decide|note> TASK_DIR [--key value] [--execute]';
+const usage = 'agent-harness <init|inspect|status|handoff|check|review|decide|note|receipt> TASK_DIR [--key value] [--execute]';
 const commandOptions = {
-  init: ['task', 'profile'], inspect: [], status: [], handoff: [],
+  init: ['task', 'profile'], inspect: [], status: [], handoff: [], receipt: [],
   check: ['approve', 'execute'], review: ['file'],
   decide: ['operator', 'approve', 'verdict', 'run', 'review'], note: ['operator', 'message'],
 };
@@ -36,6 +36,7 @@ try {
       break;
     case 'inspect': result = harness.snapshot(root); break;
     case 'status': result = harness.status(root); break;
+    case 'receipt': result = harness.receipt(root); break;
     case 'handoff': result = harness.handoff(root); break;
     case 'check': result = await harness.check(root, options.approve, options.execute); break;
     case 'review': result = await harness.recordReview(root, harness.readJSON(options.file)); break;

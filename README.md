@@ -24,7 +24,11 @@ A release decision names all three. The CLI rejects an old review for a newer ru
 
 ## Start from a fresh checkout
 
-You need Git, Node.js 20 or newer, and npm (normally included with Node). Run this in a terminal:
+You need Git, Node.js 20 or newer, and npm (normally included with Node).
+
+The check scripts execute trusted local JavaScript with your user permissions. Read them before running them. The CLI limits accidental command execution and bounds output/time, but it is not an OS sandbox. Use an actual disposable container or VM for code you do not trust.
+
+Clone the source below, inspect its scripts, then run the verification commands:
 
 ```sh
 git clone https://github.com/ayaancodes/agent-engineering-harness.git
@@ -37,7 +41,6 @@ There is no dependency installation, account connection, API key, model selectio
 
 `npm run check` runs the behavioral test suite and the disposable CLI smoke workflow. The smoke creates a task, executes the supplied greeting assertion, imports a **simulated** reviewer record, records a **simulated** operator approval, and edits the source to demonstrate `stale`. It cleans up only its own temporary directory. The simulation verifies the protocol; it does not count as independent human or model review.
 
-The check scripts execute trusted local JavaScript with your user permissions. Read them before running them. The CLI limits accidental command execution and bounds output/time, but it is not an OS sandbox. Use an actual disposable container or VM for code you do not trust.
 
 For a task with a real reviewer, follow [the operator walkthrough](docs/ONBOARDING.md). It starts with a new task directory, shows what to inspect before execution, and stops at real review and approval checkpoints rather than manufacturing a passing attestation.
 
@@ -121,6 +124,16 @@ Starting another check attempt first persists an unsuccessful run. A crash there
 | Human decision | Requires exact run/review IDs and fingerprint | Inspect that evidence and authorize any actual external release |
 
 The [full reference](docs/REFERENCE.md) documents file limits, timeouts, process cleanup, lock recovery, error exits, and the threat model. The tool assumes trusted collaborators. A process with write access can forge state; an approved JavaScript check has your local privileges. An empty environment does not prevent reading credentials from disk.
+
+## Share a compact receipt
+
+```sh
+node bin/harness.mjs receipt /physical/path/to/task
+```
+
+`receipt` emits a version-1 `task_receipt` with the derived state/fingerprint, latest run and check outcomes, latest review verdict and severity counts, and latest decision verdict. Each evidence record has IDs and an `applicable` flag. A current failed run is applicable failure evidence; it is not success. A changed source, new run, or replacement review makes affected historical records inapplicable.
+
+The default receipt omits task IDs, goal/acceptance text, profile boundaries, actor identities, review text, decision notes, workspace filenames, source, and raw check output. This is a fixed field allowlist, not a general secret scrubber: record/check IDs or timestamps may still be sensitive. Inspect the JSON before sharing it. The command reads local files without executing checks, acquiring a writer lock, modifying state, or sending a message. It is a snapshot rather than a live update or a signed attestation. See the [receipt contract](docs/REFERENCE.md#compact-receipt-contract).
 
 ## Adapt the workflow
 

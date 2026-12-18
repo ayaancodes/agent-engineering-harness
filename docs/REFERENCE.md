@@ -75,11 +75,39 @@ All commands emit JSON except help. Errors go to stderr and exit 1. Failed check
 | `init DIR --task FILE --profile FILE` | Validate inputs and create a **new** task directory; refuses existing paths |
 | `inspect DIR` | Return fingerprint, file digest manifest, task, profile; does not execute code |
 | `handoff DIR` | Return the scoped brief and current evidence references; does not send it |
+| `receipt DIR` | Print a versioned compact evidence summary with applicability flags; no raw output or private task text |
 | `status DIR` | Derive state from current inputs and latest evidence |
 | `check DIR --approve SHA --execute` | Explicitly approve current inputs and execute the bounded JavaScript scripts |
 | `review DIR --file FILE` | Import an independent reviewer attestation for the current passing run |
 | `decide DIR --operator ID --approve SHA --run UUID --review UUID --verdict approve\|hold` | Record a human decision after passing review |
 | `note DIR --operator ID --message TEXT` | Append a dated fingerprint-bound decision note |
+
+## Compact receipt contract
+
+`node bin/harness.mjs receipt DIR` emits JSON without executing checks or writing task files. It takes no options. Version 1 contains:
+
+| Field | Meaning |
+|---|---|
+| `version`, `kind` | `1` and `task_receipt` |
+| `state`, `fingerprint` | Derived task state and current source fingerprint, using the same derivation as `status` |
+| `latestRun` | `null`, or run ID/date/fingerprint, `passed`, `applicable`, and per-check outcomes |
+| `latestReview` | `null`, or review/run IDs, date/fingerprint, verdict, `applicable`, and counts for all five finding severities |
+| `latestDecision` | `null`, or decision/run/review IDs, date/fingerprint, verdict and `applicable` |
+| `externalReleasePerformed` | Always `false` |
+
+Each check outcome has `id`, `code`, `signal`, boolean `executionError`, `timedOut`, `overflow`, `passed`, and `applicable`. Raw error text and terminal output are omitted. Check applicability follows its containing run.
+
+`applicable` describes the evidence chain, not whether a result is positive:
+
+- A run applies when its fingerprint matches the current inputs, including a failing or incomplete attempt.
+- A review applies when the latest run passed and the review names that exact run and current fingerprint. A failing review is still applicable evidence.
+- A decision applies only when that review passes and the decision names the latest run, latest review, and current fingerprint. Both approve and hold are applicable verdicts.
+
+These rules prevent a same-source rerun from retaining the old review/decision as current. Replacing a review likewise invalidates the preceding decision. A source change makes all those historical records inapplicable. Records remain visible as summaries rather than being silently deleted.
+
+The receipt projects an explicit field allowlist. It excludes task identity/text/criteria, profile details, author/operator/reviewer identity, review finding text, notes, filenames, source and raw stdout/stderr. This is not a content classifier or a general redactor; identifiers and timestamps can still disclose context. Inspect before sharing. State history is local and writable, so receipt contents are not authenticated or tamper-evident.
+
+Reads use one loaded history for both state derivation and record summaries. They do not acquire a writer lock or promise an atomic source snapshot across concurrent external edits. Stop source edits while inspecting evidence, as with `status`. No schema migration, task update, automatic sending, or installed-state change occurs.
 
 ## Failure recovery and limitations
 

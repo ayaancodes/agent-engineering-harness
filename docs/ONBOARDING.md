@@ -6,7 +6,7 @@ This walkthrough uses the supplied greeting fixture in a new disposable task dir
 
 ## 1. Check the checkout
 
-If you have not cloned the repository, start with the README's fresh-checkout commands. From the repository root, run:
+If you have not cloned the repository, start with the README's fresh-checkout commands. Checks execute trusted local JavaScript with your user permissions. Inspect the scripts before execution; the runner is not an OS sandbox. Use an actual disposable container or VM for unfamiliar code. From the inspected repository root, run:
 
 ```sh
 node --version
@@ -106,6 +106,17 @@ node bin/harness.mjs decide "$task_dir" --operator human --approve "$fingerprint
 Use `--verdict hold` to record a hold instead. Expected state after valid approval: `ready`; after hold: `held`. Both are local records. No code is published and no deployment, message, or submission occurs.
 
 If the source, run, or review changed since inspection, the command rejects the old references. Inspect the new evidence rather than substituting new IDs into an old approval automatically.
+
+### Share the local evidence summary
+
+```sh
+node bin/harness.mjs receipt "$task_dir" > "$demo_parent/receipt.json"
+cat "$demo_parent/receipt.json"
+```
+
+The receipt contains the derived state/fingerprint, latest check outcomes, review verdict/severity counts, decision verdict, and exact evidence IDs. Each record's `applicable` flag tells you whether it still participates in the current evidence chain; it does not mean a failed check passed. The command only reads local data and prints JSON. Redirection above writes a new summary file outside `workspace`.
+
+Task text, actor identities, review free text, decision notes, raw logs, source, and workspace filenames are omitted. Inspect remaining identifiers and dates before sharing through your client's approved workflow. This does not automatically send anything. After a source edit or new run/review, generate and inspect another receipt; an old summary cannot observe later changes.
 
 ## 7. Observe stale evidence
 
