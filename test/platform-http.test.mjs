@@ -1,0 +1,24 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {openStore} from '../lib/platform-store.mjs';
+import {createPlatformServer} from '../bin/platform-server.mjs';
+test('HTTP mutations require same origin and scoped reads reject unknown projects',async t=>{
+ const root=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'platform-http-'));
+ const store=openStore(root);
+ const server=createPlatformServer(store);
+ server.listen(0,'127.0.0.1');await once(server,'listening');
+ t.after(async()=>{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));store.close();fs.rmSync(root,{recursive:true,force:true});});
+ const origin='http://127.0.0.1:'+server.address().port;
+ const command={type:'project.create',id:'sample',title:'Sample',visibility:'private',members:[]};
+ const post=(originHeader)=>fetch(origin+'/api/command',{method:'POST',headers:{Origin:originHeader,'Content-Type':'application/json'},body:JSON.stringify(command)});
+ assert.equal((await post('https://unrelated.example')).status,403);
+ assert.equal((await post(origin)).status,200);
+ assert.equal((await fetch(origin+'/api/state?projectId=absent')).status,400);
+ assert.equal((await fetch(origin+'/api/state?projectId=sample')).status,200);
+ assert.equal((await fetch(origin+'/platform.json')).status,404);
+ assert.equal((await fetch(origin+'/platform.html')).status,200);
+});

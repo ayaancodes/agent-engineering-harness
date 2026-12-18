@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><title>Harness · Engineering run viewer</title>
+<link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script>
+</head>
+<body>
+<header class="masthead"><a class="wordmark" href="./index.html" aria-label="Harness home"><span class="brand-icon" aria-hidden="true">H</span> HARNESS</a><span class="read-only"><i></i> READ ONLY</span></header>
+<main>
+<section class="heading"><div><h1>Engineering run viewer<span>.</span></h1><p class="intro">Inspect local check, review, and decision records.</p></div><div class="heading-meta"><strong>LOCAL / OFFLINE</strong><span>No agents or commands execute here.</span></div></section>
+<section class="toolbar" aria-label="Data source"><div class="source-switch"><button id="demo-mode" class="active" type="button">Demo replay</button><button id="import-mode" type="button">Local receipt</button></div><div class="import-actions"><label for="receipt-file" class="file-button">Import JSON <span aria-hidden="true">↗</span></label><input id="receipt-file" type="file" accept=".json,application/json"><button id="clear-import" type="button" hidden>Clear import</button></div><span class="local-note">File stays in this tab · 128 KiB max</span></section>
+<p id="notice" class="notice" role="status" aria-live="polite"></p>
+<section class="metrics" aria-label="Evidence summary"><div><span>DATA SOURCE</span><strong id="source-value">Synthetic demo</strong></div><div><span>DERIVED STATE</span><strong id="state-value">Draft</strong></div><div><span>VISIBLE RECORDS</span><strong id="record-count">01 <small>/ 06</small></strong></div><div class="fingerprint-metric"><span>CANDIDATE FINGERPRINT</span><strong id="fingerprint-value">—</strong></div></section>
+<div class="workspace">
+<section class="routing-panel panel" aria-labelledby="routing-title"><div class="panel-heading"><h2 id="routing-title">Handoff topology</h2><span id="topology-kind" class="tag">SYNTHETIC</span></div><div class="routing-stage">
+<svg viewBox="0 0 680 460" role="img" aria-labelledby="graph-title graph-description"><title id="graph-title">Engineering workflow roles</title><desc id="graph-description">Operator scopes the task, builder prepares the candidate, checks and review provide evidence, and the operator records a decision. The diagram does not imply live routing.</desc>
+<defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.7" fill="#b6b4a9"/></pattern></defs>
+<rect width="680" height="460" fill="url(#grid)" opacity=".45"/>
+<g class="orbit"><circle cx="340" cy="225" r="157"/><circle cx="340" cy="225" r="112"/><path d="M340 27V423M142 225H538"/></g>
+<g class="routes"><path data-route="operator" d="M340 225L340 70"/><path data-route="builder" d="M340 225L495 177"/><path data-route="check" d="M340 225L437 355"/><path data-route="review" d="M340 225L243 355"/><path data-route="decision" d="M340 225L185 177"/></g>
+<g class="hub"><circle cx="340" cy="225" r="57"/><circle cx="340" cy="225" r="48"/><text x="340" y="221">TASK</text><text x="340" y="240" class="hub-sub">EVIDENCE</text></g>
+<g data-node="operator" class="node"><rect x="277" y="43" width="126" height="54" rx="2"/><text x="340" y="66">OPERATOR</text><text x="340" y="83" class="node-sub">scope / criteria</text></g>
+<g data-node="builder" class="node"><rect x="432" y="150" width="126" height="54" rx="2"/><text x="495" y="173">BUILDER</text><text x="495" y="190" class="node-sub">candidate / notes</text></g>
+<g data-node="check" class="node"><rect x="374" y="328" width="126" height="54" rx="2"/><text x="437" y="351">CHECK RUNNER</text><text x="437" y="368" class="node-sub">bounded checks</text></g>
+<g data-node="review" class="node"><rect x="180" y="328" width="126" height="54" rx="2"/><text x="243" y="351">REVIEWER</text><text x="243" y="368" class="node-sub">independent review</text></g>
+<g data-node="decision" class="node"><rect x="122" y="150" width="126" height="54" rx="2"/><text x="185" y="173">DECISION</text><text x="185" y="190" class="node-sub">human go / no-go</text></g>
+
+</svg></div><div class="graph-legend"><span><i class="legend-dot active-dot"></i>Selected record</span><span><i class="legend-dot"></i>Workflow role</span><span id="graph-context">Illustrative routing only</span></div></section>
+<section class="detail-panel panel" aria-labelledby="detail-title"><div class="panel-heading"><h2 id="detail-title">Evidence inspector</h2><span class="tag">INSPECT ONLY</span></div><div id="detail-content"></div><div class="trust-note"><span class="tiny-label">TRUST BOUNDARY</span><p id="trust-copy">Synthetic examples explain the protocol. They are not evidence of a real run.</p></div></section>
+</div>
+<section class="tape panel" aria-labelledby="tape-title"><div class="panel-heading tape-heading"><h2 id="tape-title">Activity tape</h2><div id="replay-controls" class="replay-controls"><button id="previous" aria-label="Previous replay step" type="button">←</button><button id="play" type="button">Play replay</button><button id="next" aria-label="Next replay step" type="button">→</button><span id="replay-position">01 / 06</span></div><label class="filter-label">ROLE <select id="role-filter"><option value="all">All roles</option><option value="operator">Operator</option><option value="builder">Builder</option><option value="check">Check runner</option><option value="review">Reviewer</option><option value="decision">Decision</option></select></label></div><div class="tape-columns" aria-hidden="true"><span>TIME / RECORD</span><span>ROLE</span><span>OBSERVATION</span><span>OUTCOME / APPLICABILITY</span></div><div id="event-list"></div></section>
+<footer><span id="footer-mode">Demo data · illustrative tool calls</span><span>No execution. No routing. No upload.</span></footer>
+</main>
+</body></html>
