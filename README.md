@@ -8,6 +8,10 @@ Node.js 20+ · zero runtime dependencies · versioned JSON · explicit local exe
 
 [Start with the demo](#start-from-a-fresh-checkout) · [Walk through a real task](docs/ONBOARDING.md) · [Read the protocol](#the-protocol) · [CLI reference](docs/REFERENCE.md) · [Design references](docs/DESIGN-REFERENCES.md)
 
+## Open the run terminal
+
+Run `npm run preview` and open the loopback URL printed in your terminal. The viewer opens with a synthetic handoff replay. To inspect real check, review and decision records, import the JSON produced by `node bin/harness.mjs receipt DIR`. Import stays in browser memory. [Preview guide and data contract](docs/RUN-TERMINAL.md).
+
 ## Why evidence needs an identity
 
 A check can pass and still be the wrong evidence for a decision. The source may have changed. The checks may have been run again. A reviewer may have issued a replacement assessment. A source hash alone cannot distinguish those last two cases.
