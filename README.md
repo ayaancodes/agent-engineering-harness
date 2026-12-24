@@ -44,6 +44,8 @@ There is no dependency installation, account connection, API key, model selectio
 
 For a task with a real reviewer, follow [the operator walkthrough](docs/ONBOARDING.md). It starts with a new task directory, shows what to inspect before execution, and stops at real review and approval checkpoints rather than manufacturing a passing attestation.
 
+For a lightweight daily brief, use the [local follow-up filter](docs/FOLLOWUPS.md) to select dated reminders from a private Markdown register.
+
 ## The protocol
 
 ![Four stages from writing the brief to recording an approval, with rules for stale evidence](docs/assets/Harness-Evidence-Flow.png)
